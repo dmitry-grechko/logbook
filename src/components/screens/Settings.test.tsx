@@ -64,4 +64,34 @@ describe("Settings", () => {
     expect(mockPush).toHaveBeenCalledWith("/login");
     vi.unstubAllEnvs();
   });
+
+  it("downloads a CSV export", async () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const createObjectURL = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:csv");
+    const revokeObjectURL = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response("date,from,to\n", { status: 200, headers: { "Content-Type": "text/csv" } }),
+    );
+
+    const user = userEvent.setup();
+    renderWithProviders(<Settings />);
+    await user.click(screen.getByRole("button", { name: "Export CSV" }));
+
+    expect(globalThis.fetch).toHaveBeenCalledWith("/api/export/flights");
+    expect(click).toHaveBeenCalled();
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:csv");
+    click.mockRestore();
+    createObjectURL.mockRestore();
+    revokeObjectURL.mockRestore();
+  });
+
+  it("ignores failed CSV export responses", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response("nope", { status: 500 }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const user = userEvent.setup();
+    renderWithProviders(<Settings />);
+    await user.click(screen.getByRole("button", { name: "Export CSV" }));
+    expect(click).not.toHaveBeenCalled();
+    click.mockRestore();
+  });
 });

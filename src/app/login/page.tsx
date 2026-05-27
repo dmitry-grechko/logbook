@@ -1,132 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { orthographic, greatCircle, type Rotation } from "@/components/maps/map-math";
+import { LoginHeroGlobe } from "@/components/marketing/LoginHeroGlobe";
 import { isAuthConfiguredClient } from "@/lib/auth/client";
 import { isDemoModeClient } from "@/lib/demo/config";
 import { completeDemoSignIn } from "@/lib/demo/client-auth";
+import type { ThemeId } from "@/lib/types";
 import "@/styles/login.css";
-
-const ROUTES: [{ lat: number; lng: number }, { lat: number; lng: number }][] = [
-  [{ lat: 37.619, lng: -122.375 }, { lat: 51.47, lng: -0.454 }],
-  [{ lat: 51.47, lng: -0.454 }, { lat: 35.772, lng: 140.393 }],
-  [{ lat: 37.619, lng: -122.375 }, { lat: 25.253, lng: 55.366 }],
-  [{ lat: 25.253, lng: 55.366 }, { lat: -33.939, lng: 151.175 }],
-  [{ lat: 35.772, lng: 140.393 }, { lat: 1.364, lng: 103.991 }],
-  [{ lat: 40.64, lng: -73.779 }, { lat: 49.01, lng: 2.548 }],
-];
-
-function HeroGlobe({ theme }: { theme: string }) {
-  const heroArtEl = useRef<HTMLDivElement>(null);
-  const rotRef = useRef<Rotation>({ lambda: -40, phi: 18 });
-
-  useEffect(() => {
-    const el = heroArtEl.current;
-    /* v8 ignore next */
-    if (!el) return;
-
-    const draw = () => {
-      const w = el.clientWidth;
-      const h = el.clientHeight;
-      if (!w || !h) return;
-      const size = Math.min(w, h);
-      const cx = w / 2;
-      const cy = h / 2;
-      const r = size / 2 - 12;
-      const root = document.documentElement;
-      const accent = getComputedStyle(root).getPropertyValue("--accent").trim();
-      const fg = getComputedStyle(root).getPropertyValue("--fg").trim();
-      const rot = rotRef.current;
-
-      let svg = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`;
-      svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${fg}" stroke-opacity="0.12" stroke-width="0.6" />`;
-      for (let lng = -180; lng <= 180; lng += 30) {
-        let d = "";
-        let pen = false;
-        for (let lat = -80; lat <= 80; lat += 4) {
-          const p = orthographic(lng, lat, rot, cx, cy, r);
-          if (!p) {
-            pen = false;
-            continue;
-          }
-          d += (pen ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1) + " ";
-          pen = true;
-        }
-        if (d) svg += `<path d="${d}" fill="none" stroke="${fg}" stroke-opacity="0.08" stroke-width="0.4" />`;
-      }
-      for (let lat = -60; lat <= 60; lat += 30) {
-        let d = "";
-        let pen = false;
-        for (let lng = -180; lng <= 180; lng += 4) {
-          const p = orthographic(lng, lat, rot, cx, cy, r);
-          if (!p) {
-            pen = false;
-            continue;
-          }
-          d += (pen ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1) + " ";
-          pen = true;
-        }
-        if (d) svg += `<path d="${d}" fill="none" stroke="${fg}" stroke-opacity="0.08" stroke-width="0.4" />`;
-      }
-      for (const [a, b] of ROUTES) {
-        const pts = greatCircle(a, b, 80);
-        let d = "";
-        let pen = false;
-        for (const [lng, lat] of pts) {
-          const p = orthographic(lng, lat, rot, cx, cy, r);
-          if (!p) {
-            pen = false;
-            continue;
-          }
-          d += (pen ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1) + " ";
-          pen = true;
-        }
-        if (d)
-          svg += `<path d="${d}" fill="none" stroke="${accent}" stroke-opacity="0.7" stroke-width="1" stroke-linecap="round" />`;
-        const pa = orthographic(a.lng, a.lat, rot, cx, cy, r);
-        const pb = orthographic(b.lng, b.lat, rot, cx, cy, r);
-        if (pa) svg += `<circle cx="${pa[0]}" cy="${pa[1]}" r="2" fill="${accent}" />`;
-        if (pb) svg += `<circle cx="${pb[0]}" cy="${pb[1]}" r="2" fill="${accent}" />`;
-      }
-      svg += `</svg>`;
-      el.innerHTML = svg;
-    };
-
-    let last = performance.now();
-    let raf: number;
-    const tick = (t: number) => {
-      const dt = t - last;
-      last = t;
-      rotRef.current.lambda += dt * 0.008;
-      draw();
-      raf = requestAnimationFrame(tick);
-    };
-
-    const ro = new ResizeObserver(draw);
-    ro.observe(el);
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-    };
-  }, [theme]);
-
-  return <div className="auth__hero-art" ref={heroArtEl} />;
-}
 
 export default function LoginPage() {
   const router = useRouter();
-  const [theme, setTheme] = useState("editorial");
+  const [theme, setTheme] = useState<ThemeId>("editorial");
 
   useEffect(() => {
-    const saved = localStorage.getItem("logbook.theme") || "editorial";
+    const saved = (localStorage.getItem("logbook.theme") as ThemeId | null) ?? "editorial";
     setTheme(saved);
     document.documentElement.setAttribute("data-theme", saved);
   }, []);
 
-  const paintTheme = (t: string) => {
+  const paintTheme = (t: ThemeId) => {
     setTheme(t);
     document.documentElement.setAttribute("data-theme", t);
     localStorage.setItem("logbook.theme", t);
@@ -136,17 +31,17 @@ export default function LoginPage() {
     if (isDemoModeClient()) {
       const ok = await completeDemoSignIn();
       if (!ok) return;
-      router.push("/");
+      router.push("/overview");
       router.refresh();
       return;
     }
 
     if (isAuthConfiguredClient()) {
-      await signIn("google", { callbackUrl: "/" });
+      await signIn("google", { callbackUrl: "/overview" });
       return;
     }
 
-    router.push("/");
+    router.push("/overview");
     router.refresh();
   };
 
@@ -181,7 +76,7 @@ export default function LoginPage() {
           </svg>
           <span>Logbook</span>
         </div>
-        <HeroGlobe theme={theme} />
+        <LoginHeroGlobe />
         <div className="auth__caption">
           <div className="auth__caption-eyebrow">Your travel · automatically logged</div>
           <p className="auth__caption-quote">A quiet, beautiful record of every mile you&apos;ve flown.</p>
@@ -200,8 +95,8 @@ export default function LoginPage() {
 
       <main className="auth__form">
         <div className="auth__form-hd">
-          <h1>Welcome back.</h1>
-          <p className="subtle">Sign in with Google to see your latest flights and trips.</p>
+          <h1>Welcome aboard.</h1>
+          <p className="subtle">Sign in with Google to start your logbook — or pick up where you left off.</p>
         </div>
 
         {demoMode && (
@@ -211,7 +106,7 @@ export default function LoginPage() {
         )}
 
         <div className="auth__social">
-          <button type="button" className="auth__social-btn" onClick={() => void completeAuth()}>
+          <button type="button" className="auth__social-btn auth__social-btn--primary" onClick={() => void completeAuth()}>
             <svg viewBox="0 0 18 18" aria-hidden="true">
               <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" />
               <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.258c-.806.54-1.836.859-3.048.859-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.439 15.983 5.482 18 9 18z" />
@@ -222,8 +117,31 @@ export default function LoginPage() {
           </button>
         </div>
 
+        <ul className="auth__why">
+          <li>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="12" height="10" rx="1" />
+              <path d="M2 4l6 5 6-5" />
+            </svg>
+            <span>Logbook reads only airline confirmations from your inbox.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 8l3 3 7-7" />
+            </svg>
+            <span>Every detected flight needs your approval before it&apos;s saved.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="6" width="10" height="8" rx="1" />
+              <path d="M5 6V4a3 3 0 116 0v2" />
+            </svg>
+            <span>Read-only access. Revoke any time from your Google account.</span>
+          </li>
+        </ul>
+
         <p className="auth__fineprint">
-          By continuing you agree to our <a href="#">Terms</a> and <a href="#">Privacy</a>.
+          By continuing you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy</Link>.
         </p>
       </main>
     </div>

@@ -6,7 +6,7 @@ import { NavIcon } from "./NavIcon";
 import { useApp } from "@/components/providers/AppProvider";
 
 const NAV = [
-  { id: "overview", label: "Overview", href: "/" },
+  { id: "overview", label: "Overview", href: "/overview" },
   { id: "map", label: "Map", href: "/map" },
   { id: "timeline", label: "Timeline", href: "/timeline" },
   { id: "wrap", label: "Year", href: "/wrap" },

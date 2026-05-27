@@ -16,15 +16,19 @@ describe("demo guard", () => {
   });
 
   it("identifies public paths", () => {
+    expect(isPublicPath("/")).toBe(true);
     expect(isPublicPath("/login")).toBe(true);
+    expect(isPublicPath("/terms")).toBe(true);
+    expect(isPublicPath("/privacy")).toBe(true);
     expect(isPublicPath("/api/auth/session")).toBe(true);
     expect(isPublicPath("/map")).toBe(false);
   });
 
   it("identifies protected app paths", () => {
-    expect(isProtectedAppPath("/")).toBe(true);
+    expect(isProtectedAppPath("/overview")).toBe(true);
     expect(isProtectedAppPath("/map")).toBe(true);
     expect(isProtectedAppPath("/api/flights")).toBe(true);
+    expect(isProtectedAppPath("/")).toBe(false);
     expect(isProtectedAppPath("/random")).toBe(false);
   });
 
@@ -37,9 +41,15 @@ describe("demo guard", () => {
     expect(evaluateRouteGuard("/login", null)).toEqual({ action: "allow" });
   });
 
-  it("redirects unauthenticated users to login", () => {
+  it("allows unauthenticated access to marketing pages", () => {
     vi.stubEnv("LOGBOOK_DEMO", "true");
-    expect(evaluateRouteGuard("/", null)).toEqual({ action: "redirect", url: "/login" });
+    expect(evaluateRouteGuard("/", null)).toEqual({ action: "allow" });
+    expect(evaluateRouteGuard("/terms", null)).toEqual({ action: "allow" });
+  });
+
+  it("redirects unauthenticated users to login for app routes", () => {
+    vi.stubEnv("LOGBOOK_DEMO", "true");
+    expect(evaluateRouteGuard("/overview", null)).toEqual({ action: "redirect", url: "/login" });
   });
 
   it("allows non-app paths in demo mode", () => {
@@ -59,7 +69,7 @@ describe("demo guard", () => {
 
   it("redirects authenticated users away from login", () => {
     vi.stubEnv("LOGBOOK_DEMO", "true");
-    expect(evaluateRouteGuard("/login", authedCookie)).toEqual({ action: "redirect", url: "/" });
+    expect(evaluateRouteGuard("/login", authedCookie)).toEqual({ action: "redirect", url: "/overview" });
   });
 
   it("authorizes API requests outside demo mode", async () => {

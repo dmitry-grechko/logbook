@@ -22,8 +22,8 @@ body {
   --fg-2: #54493d;
   --muted: #8a7d6a;
   --line: #d8d0bf;
-  --accent: oklch(0.55 0.14 35);
-  --accent-soft: oklch(0.55 0.14 35 / .12);
+  --accent: #c2603a;
+  --accent-soft: rgba(194, 96, 58, 0.12);
   --font-display: "Instrument Serif", "GT Sectra", Georgia, serif;
   --font-body: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
@@ -40,8 +40,8 @@ body {
   --fg-2: #8a96a6;
   --muted: #5a6577;
   --line: #1d2532;
-  --accent: oklch(0.78 0.16 130);
-  --accent-soft: oklch(0.78 0.16 130 / .14);
+  --accent: #bfe24a;
+  --accent-soft: rgba(191, 226, 74, 0.14);
   --font-display: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
   --font-body: "JetBrains Mono", "IBM Plex Mono", ui-monospace, monospace;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -58,8 +58,8 @@ body {
   --fg-2: #4a463d;
   --muted: #8b8576;
   --line: #e1dccf;
-  --accent: oklch(0.45 0.06 250);
-  --accent-soft: oklch(0.45 0.06 250 / .10);
+  --accent: #4a5a7c;
+  --accent-soft: rgba(74, 90, 124, 0.10);
   --font-display: "Cormorant Garamond", "GT Sectra", Georgia, serif;
   --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;

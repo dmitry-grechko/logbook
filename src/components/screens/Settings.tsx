@@ -93,6 +93,18 @@ export function Settings() {
   const router = useRouter();
   const { theme, settings, setSetting } = useApp();
 
+  const exportCsv = async () => {
+    const res = await fetch("/api/export/flights");
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "logbook-flights.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="screen settings">
       <header className="screen__hd">
@@ -270,7 +282,9 @@ export function Settings() {
               <div className="settings__row-lbl">Export your data</div>
               <div className="subtle">Download a CSV of every flight Logbook has on file.</div>
             </div>
-            <button className="btn btn--ghost">Export CSV</button>
+            <button className="btn btn--ghost" onClick={() => void exportCsv()}>
+              Export CSV
+            </button>
           </div>
           <div className="settings__row">
             <div>

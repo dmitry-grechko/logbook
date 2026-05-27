@@ -2,7 +2,7 @@ import { isDemoMode } from "@/lib/demo/config";
 import { hasValidSessionCookie } from "@/lib/demo/session";
 import { isAuthEnforced } from "@/lib/auth/config";
 
-const PUBLIC_PATHS = ["/login"];
+const PUBLIC_PATHS = ["/", "/login", "/terms", "/privacy"];
 const PUBLIC_API_PREFIXES = ["/api/auth"];
 
 export function isPublicPath(pathname: string): boolean {
@@ -13,18 +13,18 @@ export function isPublicPath(pathname: string): boolean {
 
 export function isProtectedAppPath(pathname: string): boolean {
   if (pathname.startsWith("/api")) return true;
-  const appPaths = ["/", "/map", "/timeline", "/wrap", "/import", "/settings"];
+  const appPaths = ["/overview", "/map", "/timeline", "/wrap", "/import", "/settings"];
   return appPaths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
 export type GuardResult =
   | { action: "allow" }
-  | { action: "redirect"; url: "/login" | "/" }
+  | { action: "redirect"; url: "/login" | "/overview" }
   | { action: "unauthorized" };
 
 function evaluateProtectedAccess(pathname: string, authed: boolean): GuardResult {
   if (pathname.startsWith("/login") && authed) {
-    return { action: "redirect", url: "/" };
+    return { action: "redirect", url: "/overview" };
   }
 
   if (isPublicPath(pathname)) return { action: "allow" };

@@ -41,9 +41,8 @@ vi.stubGlobal(
 );
 
 vi.mock("next/navigation", async () => {
-  const { mockPush, mockReplace, mockPrefetch, mockBack, mockRefresh, mockUsePathname } = await import(
-    "@/test/router-mocks"
-  );
+  const { mockPush, mockReplace, mockPrefetch, mockBack, mockRefresh, mockUsePathname, mockUseSearchParams } =
+    await import("@/test/router-mocks");
   return {
     useRouter: vi.fn(() => ({
       push: mockPush,
@@ -53,6 +52,7 @@ vi.mock("next/navigation", async () => {
       refresh: mockRefresh,
     })),
     usePathname: mockUsePathname,
+    useSearchParams: mockUseSearchParams,
   };
 });
 

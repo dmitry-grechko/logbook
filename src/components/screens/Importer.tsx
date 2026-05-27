@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "@/components/providers/AppProvider";
 import { useLogbookData } from "@/hooks/useLogbookData";
 import { api } from "@/lib/api/client";
@@ -18,12 +19,11 @@ export function Importer() {
   const [accepted, setAccepted] = useState<string[]>([]);
   const [rejected, setRejected] = useState<string[]>([]);
   const [activeIdx] = useState(0);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const handledCallback = useRef(false);
 
-  const connect = () => {
-    if (!isDemoModeClient()) {
-      window.location.href = "/api/integrations/gmail/connect";
-      return;
-    }
+  const startScan = useCallback(() => {
     setConnected(true);
     setScanning(true);
     void api.triggerGmailScan().finally(() => refetch());
@@ -36,6 +36,23 @@ export function Importer() {
       else setScanning(false);
     };
     requestAnimationFrame(tick);
+  }, [refetch]);
+
+  useEffect(() => {
+    if (handledCallback.current) return;
+    const gmail = searchParams.get("gmail");
+    if (!gmail) return;
+    handledCallback.current = true;
+    router.replace("/import");
+    if (gmail === "connected") startScan();
+  }, [router, searchParams, startScan]);
+
+  const connect = () => {
+    if (!isDemoModeClient()) {
+      window.location.href = "/api/integrations/gmail/connect";
+      return;
+    }
+    startScan();
   };
 
   const pending = queue.filter((q) => q.detected);

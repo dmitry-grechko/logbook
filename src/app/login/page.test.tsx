@@ -12,7 +12,7 @@ describe("LoginPage", () => {
 
   it("renders Google sign-in by default", () => {
     render(<LoginPage />);
-    expect(screen.getByText("Welcome back.")).toBeInTheDocument();
+    expect(screen.getByText("Welcome aboard.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Continue with Google/i })).toBeInTheDocument();
     expect(screen.queryByLabelText("Email")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
@@ -46,7 +46,7 @@ describe("LoginPage", () => {
     const user = userEvent.setup();
     render(<LoginPage />);
     await user.click(screen.getByRole("button", { name: /Continue with Google/i }));
-    expect(mockPush).toHaveBeenCalledWith("/");
+    expect(mockPush).toHaveBeenCalledWith("/overview");
   });
 
   it("shows demo note and calls sign-in API in demo mode", async () => {
@@ -60,7 +60,7 @@ describe("LoginPage", () => {
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith("/api/auth/demo/signin", { method: "POST" });
     });
-    expect(mockPush).toHaveBeenCalledWith("/");
+    expect(mockPush).toHaveBeenCalledWith("/overview");
     vi.unstubAllEnvs();
   });
 
@@ -84,7 +84,7 @@ describe("LoginPage", () => {
     const user = userEvent.setup();
     render(<LoginPage />);
     await user.click(screen.getByRole("button", { name: /Continue with Google/i }));
-    expect(signIn).toHaveBeenCalledWith("google", { callbackUrl: "/" });
+    expect(signIn).toHaveBeenCalledWith("google", { callbackUrl: "/overview" });
     vi.unstubAllEnvs();
   });
 });

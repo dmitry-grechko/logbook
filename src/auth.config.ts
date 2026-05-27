@@ -19,7 +19,7 @@ export const authConfig = {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = Boolean(auth?.user);
       const isLogin = nextUrl.pathname.startsWith("/login");
-      if (isLogin && isLoggedIn) return Response.redirect(new URL("/", nextUrl));
+      if (isLogin && isLoggedIn) return Response.redirect(new URL("/overview", nextUrl));
       return true;
     },
   },

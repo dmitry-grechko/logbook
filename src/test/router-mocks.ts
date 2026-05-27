@@ -6,6 +6,7 @@ export const mockPrefetch = vi.fn();
 export const mockBack = vi.fn();
 export const mockRefresh = vi.fn();
 export const mockUsePathname = vi.fn(() => "/");
+export const mockUseSearchParams = vi.fn(() => new URLSearchParams());
 
 const rafCallbacks = new Map<number, FrameRequestCallback>();
 let nextRafId = 0;
@@ -34,6 +35,8 @@ export function resetTestMocks() {
   mockPrefetch.mockClear();
   mockBack.mockClear();
   mockRefresh.mockClear();
+  mockUseSearchParams.mockReset();
+  mockUseSearchParams.mockReturnValue(new URLSearchParams());
   rafCallbacks.clear();
   nextRafId = 0;
 }

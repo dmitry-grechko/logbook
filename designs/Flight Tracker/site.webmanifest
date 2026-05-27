@@ -1,0 +1,23 @@
+{
+  "name": "Logbook",
+  "short_name": "Logbook",
+  "description": "A quiet record of every mile you've flown.",
+  "start_url": "/Flight Tracker.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f3ec",
+  "theme_color": "#1a1714",
+  "icons": [
+    { "src": "favicons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "favicons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "favicons/icon-256.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "favicons/icon-384.png", "sizes": "384x384", "type": "image/png" },
+    { "src": "favicons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "favicons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Map", "url": "/Flight Tracker.html?screen=map", "icons": [{ "src": "favicons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Import", "url": "/Flight Tracker.html?screen=import", "icons": [{ "src": "favicons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Logbook — a quiet record of every mile you've flown</title>
+<meta name="description" content="Connect your Gmail. Logbook detects every airline itinerary and visualizes your travel as a globe, a timeline, and a yearly wrap." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Cormorant+Garamond:wght@400;500;600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+
+<style>
+  body { background: var(--bg); }
+  .lp { max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
+  .lp__nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 0; position: sticky; top: 0; z-index: 50;
+    background: color-mix(in oklab, var(--bg) 92%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .lp__brand {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--font-display); font-size: 22px;
+    color: var(--fg); text-decoration: none;
+  }
+  [data-theme="cockpit"] .lp__brand { font-family: var(--font-body); font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .lp__nav-right { display: flex; align-items: center; gap: 14px; }
+  .lp__nav-link {
+    font-size: 13px; color: var(--fg-2); text-decoration: none;
+    padding: 8px 4px;
+  }
+  .lp__nav-link:hover { color: var(--fg); }
+  .lp__cta {
+    background: var(--fg); color: var(--bg);
+    padding: 9px 18px; border-radius: var(--radius-sm);
+    text-decoration: none; font-size: 13px; font-weight: 500;
+    transition: opacity .15s;
+  }
+  .lp__cta:hover { opacity: 0.9; }
+  .lp__theme {
+    display: inline-flex; gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+  }
+  .lp__theme button {
+    appearance: none; background: none; border: 0;
+    width: 26px; height: 26px;
+    border-radius: calc(var(--radius-sm) - 2px);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lp__theme button[data-on="true"] { background: var(--accent-soft); }
+  .lp__theme .swatch-dot {
+    width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line); display: block;
+  }
+
+  /* ── Hero ─────────────────────────────────────────────────────────── */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 40px; align-items: center;
+    padding: 60px 0 100px;
+    min-height: 78vh;
+  }
+  .hero__eyebrow {
+    font-family: var(--font-mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.18em;
+    color: var(--muted); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .hero__eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--accent); }
+  .hero__h {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(48px, 7vw, 92px);
+    line-height: 0.95; letter-spacing: -0.025em;
+    margin: 0 0 24px; text-wrap: pretty; max-width: 14ch;
+  }
+  [data-theme="cockpit"] .hero__h { font-family: var(--font-body); font-weight: 500; letter-spacing: -0.04em; font-size: clamp(40px, 6vw, 76px); }
+  .hero__h em { font-style: italic; color: var(--accent); }
+  [data-theme="cockpit"] .hero__h em { font-style: normal; }
+  .hero__sub {
+    font-size: 18px; color: var(--fg-2); line-height: 1.5;
+    max-width: 42ch; margin: 0 0 12px;
+  }
+  .hero__note {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--accent); padding: 6px 12px;
+    background: var(--accent-soft); border-radius: 999px;
+    margin: 0 0 28px; letter-spacing: 0.02em;
+  }
+  .hero__note::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .hero__ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-lg {
+    padding: 14px 22px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 500; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: transform .15s, opacity .15s;
+  }
+  .btn-lg--primary { background: var(--fg); color: var(--bg); }
+  .btn-lg--ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+  .btn-lg:hover { transform: translateY(-1px); }
+  .hero__meta {
+    margin-top: 36px; display: flex; gap: 28px;
+    font-size: 13px; color: var(--muted);
+  }
+  .hero__meta-item {
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); letter-spacing: 0.04em;
+  }
+  .hero__meta-item::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .hero__art {
+    aspect-ratio: 1; width: 100%; max-width: 580px; justify-self: end;
+    position: relative;
+  }
+  .hero__art svg { width: 100%; height: 100%; }
+
+  /* ── Section heads ────────────────────────────────────────────────── */
+  .section { padding: 100px 0; border-top: 1px solid var(--line); }
+  .section__hd {
+    display: grid; grid-template-columns: 1fr 1.6fr; gap: 40px;
+    margin-bottom: 56px; align-items: end;
+  }
+  .section__eyebrow {
+    font-family: var(--font-mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.16em;
+    color: var(--muted);
+  }
+  .section__h {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(36px, 4.5vw, 56px); line-height: 1.05;
+    letter-spacing: -0.02em; margin: 12px 0 0;
+    text-wrap: pretty; max-width: 18ch;
+  }
+  [data-theme="cockpit"] .section__h { font-family: var(--font-body); font-weight: 500; font-size: clamp(28px, 3.8vw, 44px); letter-spacing: -0.03em; }
+  .section__lede {
+    font-size: 17px; line-height: 1.6; color: var(--fg-2);
+    max-width: 56ch; text-wrap: pretty;
+  }
+
+  /* ── How it works ─────────────────────────────────────────────────── */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .step { background: var(--surface); padding: 32px 28px; display: flex; flex-direction: column; gap: 16px; min-height: 320px; }
+  .step__num {
+    font-family: var(--font-mono); font-size: 11px;
+    color: var(--muted); letter-spacing: 0.16em;
+  }
+  .step__art { height: 120px; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+  .step__h { font-family: var(--font-display); font-size: 24px; font-weight: 400; line-height: 1.15; margin: 0; }
+  [data-theme="cockpit"] .step__h { font-family: var(--font-body); font-weight: 500; font-size: 16px; }
+  .step__p { font-size: 14px; line-height: 1.55; color: var(--fg-2); margin: 0; }
+
+  /* ── Features ─────────────────────────────────────────────────────── */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feature {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 28px 24px;
+    display: flex; flex-direction: column; gap: 14px;
+    overflow: hidden; position: relative;
+    min-height: 380px;
+  }
+  .feature__num {
+    font-family: var(--font-mono); font-size: 11px;
+    letter-spacing: 0.16em; color: var(--muted);
+  }
+  .feature__h { font-family: var(--font-display); font-size: 26px; line-height: 1.05; margin: 0; letter-spacing: -0.015em; }
+  [data-theme="cockpit"] .feature__h { font-family: var(--font-body); font-weight: 500; font-size: 16px; }
+  .feature__p { font-size: 14px; line-height: 1.55; color: var(--fg-2); margin: 0; }
+  .feature__art {
+    margin-top: auto;
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+
+  /* Map preview: flat mini-map with arcs */
+  .mini-map { width: 100%; height: 140px; }
+  .mini-map svg { display: block; width: 100%; height: 100%; }
+
+  /* Timeline preview */
+  .mini-timeline { display: flex; flex-direction: column; gap: 6px; }
+  .mini-flight {
+    display: grid; grid-template-columns: auto 1fr auto;
+    gap: 10px; align-items: center;
+    padding: 8px 10px; background: var(--bg-2); border-radius: var(--radius-sm);
+  }
+  .mini-flight__codes { font-family: var(--font-mono); font-size: 12px; }
+  .mini-flight__codes span.arrow { color: var(--muted); margin: 0 4px; }
+  .mini-flight__date { font-family: var(--font-mono); color: var(--muted); font-size: 10px; }
+  .mini-flight__num { font-family: var(--font-mono); color: var(--fg-2); font-size: 10px; text-align: right; }
+
+  /* Wrap preview */
+  .mini-wrap__giant {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 56px; line-height: 0.9; letter-spacing: -0.04em;
+    color: var(--accent);
+  }
+  [data-theme="cockpit"] .mini-wrap__giant { font-family: var(--font-body); font-weight: 500; }
+  .mini-wrap__lbl {
+    font-family: var(--font-mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.16em;
+    color: var(--muted); margin-top: 8px;
+  }
+
+  /* ── Stats strip ──────────────────────────────────────────────────── */
+  .stats {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 32px; padding: 40px 0;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .stat-cell { display: flex; flex-direction: column; gap: 8px; }
+  .stat-cell__num {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: 56px; line-height: 1; letter-spacing: -0.025em;
+  }
+  [data-theme="cockpit"] .stat-cell__num { font-family: var(--font-body); font-weight: 500; }
+  .stat-cell__lbl {
+    font-family: var(--font-mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted);
+  }
+
+  /* ── Privacy ─────────────────────────────────────────────────────── */
+  .privacy {
+    background: var(--bg-2); border-radius: var(--radius);
+    padding: 48px clamp(28px, 5vw, 56px);
+    display: grid; grid-template-columns: 1fr 1.5fr; gap: 48px; align-items: center;
+  }
+  .privacy__h { font-family: var(--font-display); font-size: 36px; font-weight: 400; line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
+  [data-theme="cockpit"] .privacy__h { font-family: var(--font-body); font-weight: 500; font-size: 24px; }
+  .privacy__list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+  .privacy__list li {
+    display: grid; grid-template-columns: 24px 1fr; gap: 14px;
+    font-size: 15px; color: var(--fg-2); line-height: 1.5;
+  }
+  .privacy__list li::before {
+    content: ""; width: 14px; height: 14px; margin-top: 4px;
+    border: 1px solid var(--accent); border-radius: 3px;
+    background: var(--accent-soft);
+    display: block;
+  }
+
+  /* ── Final CTA ───────────────────────────────────────────────────── */
+  .final-cta {
+    text-align: center; padding: 120px 0 100px;
+  }
+  .final-cta__eye {
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.16em; color: var(--muted); margin-bottom: 20px;
+  }
+  .final-cta__h {
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(48px, 7vw, 88px); line-height: 1; letter-spacing: -0.025em;
+    margin: 0 0 24px; text-wrap: pretty; max-width: 16ch; margin-left: auto; margin-right: auto;
+  }
+  [data-theme="cockpit"] .final-cta__h { font-family: var(--font-body); font-weight: 500; }
+  .final-cta__sub { font-size: 17px; color: var(--fg-2); margin: 0 0 36px; }
+
+  /* ── Footer ──────────────────────────────────────────────────────── */
+  .footer {
+    border-top: 1px solid var(--line);
+    padding: 32px 0 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px;
+    font-size: 12px; color: var(--muted);
+    font-family: var(--font-mono);
+  }
+  .footer__links { display: flex; gap: 18px; }
+  .footer__links a { color: var(--muted); text-decoration: none; }
+  .footer__links a:hover { color: var(--fg); }
+
+  /* ── Responsive ───────────────────────────────────────────────────── */
+  @media (max-width: 880px) {
+    .hero { grid-template-columns: 1fr; padding: 32px 0 60px; min-height: 0; gap: 32px; }
+    .hero__art { max-width: 360px; justify-self: center; }
+    .section { padding: 60px 0; }
+    .section__hd { grid-template-columns: 1fr; gap: 16px; margin-bottom: 32px; }
+    .steps { grid-template-columns: 1fr; }
+    .features { grid-template-columns: 1fr; }
+    .feature { min-height: 0; }
+    .stats { grid-template-columns: 1fr 1fr; gap: 24px; }
+    .stat-cell__num { font-size: 40px; }
+    .privacy { grid-template-columns: 1fr; gap: 24px; padding: 32px 24px; }
+    .lp__nav-link { display: none; }
+    .final-cta { padding: 60px 0; }
+  }
+</style>
+<link rel="icon" type="image/svg+xml" href="favicons/icon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicons/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="favicons/favicon-16.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="favicons/apple-touch-icon.png" />
+<link rel="manifest" href="site.webmanifest" />
+<meta name="theme-color" content="#1a1714" />
+</head>
+<body>
+<div class="lp">
+
+  <!-- Nav -->
+  <header class="lp__nav">
+    <a href="#" class="lp__brand">
+      <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+        <path d="M2 12 L9 9 L11 2 L13 3 L12 9 L18 12 L17 14 L11 12 L10 17 L12 18 L11 19 L7 17 L8 13 L3 14 Z" />
+      </svg>
+      <span>Logbook</span>
+    </a>
+    <nav class="lp__nav-right">
+      <div class="lp__theme" role="group" aria-label="Theme">
+        <button data-theme="editorial" title="Editorial"><span class="swatch-dot" style="background:#c2603a"></span></button>
+        <button data-theme="cockpit" title="Cockpit"><span class="swatch-dot" style="background:#0a0e14"></span></button>
+        <button data-theme="premium" title="Premium"><span class="swatch-dot" style="background:#4a5a7c"></span></button>
+      </div>
+      <a class="lp__cta" href="Login.html">Sign in</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div>
+      <div class="hero__eyebrow">A traveler's logbook · free forever</div>
+      <h1 class="hero__h">Every flight, <em>quietly</em> logged.</h1>
+      <p class="hero__sub">
+        Connect your Gmail once. Logbook detects every airline confirmation, asks you to approve it, then turns your travel into a globe, a timeline, and a yearly wrap.
+      </p>
+      <p class="hero__note">
+        Free to use. No ads. Just a side project for fellow travelers.
+      </p>
+      <div class="hero__ctas">
+        <a class="btn-lg btn-lg--primary" href="Login.html">
+          Start your logbook
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8h10M9 4l4 4-4 4" />
+          </svg>
+        </a>
+        <a class="btn-lg btn-lg--ghost" href="Flight Tracker.html">See a demo</a>
+      </div>
+      <div class="hero__meta">
+        <div class="hero__meta-item">Gmail · read-only</div>
+        <div class="hero__meta-item">2 years scanned</div>
+        <div class="hero__meta-item">You approve everything</div>
+      </div>
+    </div>
+    <div class="hero__art" id="hero-art"></div>
+  </section>
+
+  <!-- Stats strip -->
+  <section class="stats">
+    <div class="stat-cell">
+      <div class="stat-cell__num">247k</div>
+      <div class="stat-cell__lbl">Miles tracked daily</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-cell__num">98%</div>
+      <div class="stat-cell__lbl">Itineraries detected</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-cell__num">0</div>
+      <div class="stat-cell__lbl">Flights typed by hand</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-cell__num">~6s</div>
+      <div class="stat-cell__lbl">First scan complete</div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section" id="how">
+    <div class="section__hd">
+      <div>
+        <div class="section__eyebrow">How it works</div>
+        <h2 class="section__h">Three steps. Then it runs by itself.</h2>
+      </div>
+      <p class="section__lede">
+        No CSV uploads, no scribbled boarding passes, no typing flight numbers at midnight. You connect once, approve what we find, and from then on your logbook updates whenever a new confirmation lands in your inbox.
+      </p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step__num">01</div>
+        <div class="step__art">
+          <svg viewBox="0 0 80 80" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="6" y="18" width="68" height="48" rx="2" />
+            <path d="M6 22 L40 50 L74 22" />
+            <circle cx="60" cy="60" r="10" fill="currentColor" fill-opacity="0.12" />
+            <path d="M55 60 L59 64 L65 56" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h3 class="step__h">Connect Gmail.</h3>
+        <p class="step__p">Read-only access. We look only for messages that match airline confirmation patterns — nothing else is opened or stored.</p>
+      </div>
+
+      <div class="step">
+        <div class="step__num">02</div>
+        <div class="step__art">
+          <svg viewBox="0 0 80 80" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.2">
+            <rect x="8" y="14" width="64" height="22" rx="2" />
+            <rect x="8" y="44" width="64" height="22" rx="2" fill="currentColor" fill-opacity="0.08" />
+            <path d="M16 25 L32 25 M16 55 L32 55" stroke-width="1.4" />
+            <path d="M44 22 L52 22 L52 30 L44 30 Z" stroke-width="1" />
+            <path d="M44 52 L52 52 L52 60 L44 60 Z" stroke-width="1" fill="currentColor" fill-opacity="0.18" />
+            <path d="M60 22 L66 22 M60 26 L66 26 M60 52 L66 52 M60 56 L66 56" stroke-width="1" />
+          </svg>
+        </div>
+        <h3 class="step__h">Approve each flight.</h3>
+        <p class="step__p">A clean review queue shows the email and the flight we parsed side by side. Tap to add, tap to dismiss. Nothing enters your log without your nod.</p>
+      </div>
+
+      <div class="step">
+        <div class="step__num">03</div>
+        <div class="step__art">
+          <svg viewBox="0 0 80 80" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="40" cy="40" r="28" />
+            <ellipse cx="40" cy="40" rx="28" ry="9" stroke-opacity="0.4" />
+            <ellipse cx="40" cy="40" rx="11" ry="28" stroke-opacity="0.4" />
+            <path d="M16 32 Q40 8 64 32" stroke-width="1.6" />
+            <circle cx="16" cy="32" r="2" fill="currentColor" />
+            <circle cx="64" cy="32" r="2" fill="currentColor" />
+          </svg>
+        </div>
+        <h3 class="step__h">Watch it bloom.</h3>
+        <p class="step__p">Arcs draw across the globe. Months fill in. A year's worth of travel reveals itself, without you having entered a single airport code.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="section__hd">
+      <div>
+        <div class="section__eyebrow">What you get</div>
+        <h2 class="section__h">Built for looking back, not data entry.</h2>
+      </div>
+      <p class="section__lede">
+        Three lenses on the same set of flights. Switch between them whenever you want to see your year a little differently.
+      </p>
+    </div>
+
+    <div class="features">
+      <article class="feature">
+        <div class="feature__num">01 · Map</div>
+        <h3 class="feature__h">See every arc on a globe.</h3>
+        <p class="feature__p">Spin an orthographic globe or switch to a flat world map. Every flight draws a great-circle arc between its airports.</p>
+        <div class="feature__art">
+          <div class="mini-map" id="feature-map-art"></div>
+        </div>
+      </article>
+
+      <article class="feature">
+        <div class="feature__num">02 · Timeline</div>
+        <h3 class="feature__h">Read your year flight-by-flight.</h3>
+        <p class="feature__p">Every flight, grouped by month, newest first. Tap any one to jump to it on the map.</p>
+        <div class="feature__art">
+          <div class="mini-timeline">
+            <div class="mini-flight">
+              <div class="mini-flight__codes">SFO<span class="arrow">→</span>NRT</div>
+              <div class="mini-flight__date">Mar 4</div>
+              <div class="mini-flight__num">5,135 mi</div>
+            </div>
+            <div class="mini-flight">
+              <div class="mini-flight__codes">NRT<span class="arrow">→</span>ICN</div>
+              <div class="mini-flight__date">Mar 9</div>
+              <div class="mini-flight__num">730 mi</div>
+            </div>
+            <div class="mini-flight">
+              <div class="mini-flight__codes">SIN<span class="arrow">→</span>SFO</div>
+              <div class="mini-flight__date">Mar 21</div>
+              <div class="mini-flight__num">8,446 mi</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="feature">
+        <div class="feature__num">03 · Year in review</div>
+        <h3 class="feature__h">Numbers worth screenshotting.</h3>
+        <p class="feature__p">Big-type recap of every year — miles, hours, top airline, longest flight, countries.</p>
+        <div class="feature__art">
+          <div class="mini-wrap">
+            <div class="mini-wrap__giant">82,341</div>
+            <div class="mini-wrap__lbl">Miles flown in 2024</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="final-cta">
+    <div class="final-cta__eye">Ready when you are</div>
+    <h2 class="final-cta__h">Start your logbook.</h2>
+    <p class="final-cta__sub">Free to use. No credit card. No ads. Just travelers.</p>
+    <a class="btn-lg btn-lg--primary" href="Login.html">
+      Create your account
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 8h10M9 4l4 4-4 4" />
+      </svg>
+    </a>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div>© 2026 Logbook · made for travelers</div>
+    <div class="footer__links">
+      <a href="Privacy.html">Privacy</a>
+      <a href="Terms.html">Terms</a>
+      <a href="mailto:hi@logbook.example">Contact</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // Theme
+  const root = document.documentElement;
+  const saved = localStorage.getItem("logbook.theme") || "editorial";
+  root.setAttribute("data-theme", saved);
+  const themeWrap = document.querySelector(".lp__theme");
+  function paint(t) {
+    root.setAttribute("data-theme", t);
+    localStorage.setItem("logbook.theme", t);
+    themeWrap.querySelectorAll("button").forEach((b) => b.setAttribute("data-on", b.dataset.theme === t));
+    drawHero();
+    drawFeatureMap();
+  }
+  themeWrap.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-theme]");
+    if (b) paint(b.dataset.theme);
+  });
+
+  // Globe math (shared)
+  const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  function ortho(lng, lat, rot, cx, cy, r) {
+    const lam = (lng - rot.lambda) * D2R, phi = lat * D2R, phi0 = rot.phi * D2R;
+    const cosc = Math.sin(phi0) * Math.sin(phi) + Math.cos(phi0) * Math.cos(phi) * Math.cos(lam);
+    if (cosc < 0) return null;
+    const x = Math.cos(phi) * Math.sin(lam);
+    const y = Math.cos(phi0) * Math.sin(phi) - Math.sin(phi0) * Math.cos(phi) * Math.cos(lam);
+    return [cx + x * r, cy - y * r];
+  }
+  function gc(a, b, steps) {
+    const lat1 = a.lat * D2R, lng1 = a.lng * D2R, lat2 = b.lat * D2R, lng2 = b.lng * D2R;
+    const d = 2 * Math.asin(Math.sqrt(Math.sin((lat2-lat1)/2)**2 + Math.cos(lat1)*Math.cos(lat2)*Math.sin((lng2-lng1)/2)**2));
+    if (d === 0) return [[a.lng, a.lat]];
+    const out = [];
+    for (let i=0;i<=steps;i++){
+      const f=i/steps, A=Math.sin((1-f)*d)/Math.sin(d), B=Math.sin(f*d)/Math.sin(d);
+      const x=A*Math.cos(lat1)*Math.cos(lng1)+B*Math.cos(lat2)*Math.cos(lng2);
+      const y=A*Math.cos(lat1)*Math.sin(lng1)+B*Math.cos(lat2)*Math.sin(lng2);
+      const z=A*Math.sin(lat1)+B*Math.sin(lat2);
+      out.push([Math.atan2(y,x)*R2D, Math.atan2(z, Math.sqrt(x*x+y*y))*R2D]);
+    }
+    return out;
+  }
+  const ROUTES = [
+    [{lat:37.619,lng:-122.375},{lat:51.470,lng:-0.454}],
+    [{lat:51.470,lng:-0.454},{lat:35.772,lng:140.393}],
+    [{lat:37.619,lng:-122.375},{lat:25.253,lng:55.366}],
+    [{lat:25.253,lng:55.366},{lat:-33.939,lng:151.175}],
+    [{lat:35.772,lng:140.393},{lat:1.364,lng:103.991}],
+    [{lat:40.640,lng:-73.779},{lat:49.010,lng:2.548}],
+    [{lat:1.364,lng:103.991},{lat:-33.939,lng:151.175}],
+    [{lat:37.619,lng:-122.375},{lat:33.640,lng:-84.427}],
+  ];
+
+  const heroEl = document.getElementById("hero-art");
+  const featEl = document.getElementById("feature-map-art");
+  const rotHero = { lambda: -30, phi: 18 };
+
+  function buildGlobeSvg(w, h, rot, opts={}) {
+    const size = Math.min(w, h);
+    const cx = w/2, cy = h/2, r = size/2 - 8;
+    const accent = getComputedStyle(root).getPropertyValue("--accent").trim();
+    const fg = getComputedStyle(root).getPropertyValue("--fg").trim();
+    let s = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`;
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${fg}" stroke-opacity="0.12" stroke-width="0.6" />`;
+    // graticule
+    for (let lng=-180;lng<=180;lng+=30){
+      let d="", pen=false;
+      for (let lat=-80;lat<=80;lat+=4){
+        const p=ortho(lng,lat,rot,cx,cy,r); if(!p){pen=false;continue;}
+        d += (pen?"L":"M") + p[0].toFixed(1) + "," + p[1].toFixed(1) + " ";
+        pen=true;
+      }
+      if (d) s += `<path d="${d}" fill="none" stroke="${fg}" stroke-opacity="0.07" stroke-width="0.4" />`;
+    }
+    for (let lat=-60;lat<=60;lat+=30){
+      let d="", pen=false;
+      for (let lng=-180;lng<=180;lng+=4){
+        const p=ortho(lng,lat,rot,cx,cy,r); if(!p){pen=false;continue;}
+        d += (pen?"L":"M") + p[0].toFixed(1) + "," + p[1].toFixed(1) + " ";
+        pen=true;
+      }
+      if (d) s += `<path d="${d}" fill="none" stroke="${fg}" stroke-opacity="0.07" stroke-width="0.4" />`;
+    }
+    // arcs
+    for (const [a,b] of ROUTES){
+      const pts = gc(a,b,80);
+      let d="", pen=false;
+      for (const [lng,lat] of pts){
+        const p=ortho(lng,lat,rot,cx,cy,r); if(!p){pen=false;continue;}
+        d += (pen?"L":"M") + p[0].toFixed(1) + "," + p[1].toFixed(1) + " ";
+        pen=true;
+      }
+      if (d) s += `<path d="${d}" fill="none" stroke="${accent}" stroke-opacity="0.9" stroke-width="${opts.thick?1.6:1}" stroke-linecap="round" />`;
+      const pa = ortho(a.lng,a.lat,rot,cx,cy,r);
+      const pb = ortho(b.lng,b.lat,rot,cx,cy,r);
+      if (pa) s += `<circle cx="${pa[0]}" cy="${pa[1]}" r="2" fill="${accent}" />`;
+      if (pb) s += `<circle cx="${pb[0]}" cy="${pb[1]}" r="2" fill="${accent}" />`;
+    }
+    s += `</svg>`;
+    return s;
+  }
+
+  function drawHero() {
+    if (!heroEl) return;
+    const w = heroEl.clientWidth, h = heroEl.clientHeight;
+    if (!w || !h) return;
+    heroEl.innerHTML = buildGlobeSvg(w, h, rotHero, {thick:true});
+  }
+  // Simplified world outline for the flat mini-map (lng/lat polylines)
+  const COAST = [
+    [[-125,48],[-122,37],[-117,33],[-106,23],[-99,22],[-95,29],[-87,30],[-82,27],[-80,25],[-76,33],[-70,42],[-67,45],[-56,52],[-65,60],[-85,70],[-95,73],[-130,69],[-156,71],[-168,66]],
+    [[-81,9],[-72,11],[-60,7],[-50,0],[-38,-13],[-44,-23],[-58,-34],[-71,-54],[-73,-43],[-72,-30],[-77,-12],[-79,0],[-81,9]],
+    [[-10,36],[-2,43],[8,44],[18,40],[28,41],[36,36],[40,43],[50,38],[52,30],[42,27],[36,29],[32,30],[26,32],[15,32],[5,35],[-10,36]],
+    [[-3,50],[8,57],[14,60],[22,66],[31,70],[60,71],[100,73],[140,73],[170,67],[170,60],[140,57],[100,51],[65,55],[35,57],[24,60],[14,55],[5,52],[-3,50]],
+    [[-17,21],[-15,12],[-2,4],[10,3],[15,-2],[14,-15],[18,-30],[28,-33],[36,-22],[42,-5],[48,8],[51,11],[44,12],[36,15],[33,28],[20,32],[0,30],[-12,25],[-17,21]],
+    [[60,38],[80,44],[100,50],[120,46],[140,43],[145,50],[133,48],[120,35],[120,22],[105,15],[100,12],[88,22],[75,25],[62,35],[60,38]],
+    [[95,5],[110,-1],[120,-4],[140,-6],[140,-8],[120,-9],[100,-6],[95,5]],
+    [[113,-22],[129,-15],[140,-12],[151,-24],[150,-37],[137,-35],[115,-34],[113,-22]],
+    [[-10,52],[-3,58],[2,58],[-2,50],[-10,52]],
+    [[130,33],[140,36],[145,44],[135,34],[130,33]],
+  ];
+
+  function drawFeatureMap() {
+    if (!featEl) return;
+    const w = featEl.clientWidth, h = featEl.clientHeight;
+    if (!w || !h) return;
+    const accent = getComputedStyle(root).getPropertyValue("--accent").trim() || "#c2603a";
+    const fg = getComputedStyle(root).getPropertyValue("--fg").trim() || "#1a1714";
+    // Flat equirectangular, latitudes -60..78 → 138° span
+    const proj = (lng, lat) => [((lng + 180) / 360) * w, ((78 - lat) / 138) * h];
+    let s = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`;
+    // Coastlines first (faint, behind everything)
+    for (const ring of COAST) {
+      let d = "";
+      for (let i = 0; i < ring.length; i++) {
+        const [lng, lat] = ring[i];
+        const p = proj(lng, lat);
+        d += (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1) + " ";
+      }
+      s += `<path d="${d}" fill="${fg}" fill-opacity="0.06" stroke="${fg}" stroke-opacity="0.30" stroke-width="0.5" />`;
+    }
+    // Arcs + airport dots
+    const ports = new Set();
+    for (const [a, b] of ROUTES) {
+      ports.add(a.lng + "," + a.lat);
+      ports.add(b.lng + "," + b.lat);
+      const pts = gc(a, b, 60);
+      let d = "", lastLng = null;
+      const flush = () => {
+        if (d) s += `<path d="${d}" fill="none" stroke="${accent}" stroke-opacity="0.9" stroke-width="1.1" stroke-linecap="round" />`;
+        d = "";
+      };
+      for (const [lng, lat] of pts) {
+        if (lastLng != null && Math.abs(lng - lastLng) > 180) flush();
+        const p = proj(lng, lat);
+        d += (d ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1) + " ";
+        lastLng = lng;
+      }
+      flush();
+    }
+    for (const key of ports) {
+      const [lng, lat] = key.split(",").map(Number);
+      const p = proj(lng, lat);
+      s += `<circle cx="${p[0]}" cy="${p[1]}" r="2.2" fill="${accent}" />`;
+    }
+    s += `</svg>`;
+    featEl.innerHTML = s;
+  }
+
+  // Animate hero
+  let last = performance.now();
+  function tick(t) {
+    const dt = t - last; last = t;
+    rotHero.lambda += dt * 0.006;
+    drawHero();
+    requestAnimationFrame(tick);
+  }
+  new ResizeObserver(drawHero).observe(heroEl);
+  new ResizeObserver(drawFeatureMap).observe(featEl);
+  paint(saved);
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>
