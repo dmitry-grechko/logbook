@@ -1,0 +1,18 @@
+/* Font overrides — Next.js font variables from layout.tsx */
+[data-theme="editorial"] {
+  --font-display: var(--font-instrument-serif), "GT Sectra", Georgia, serif;
+  --font-body: var(--font-geist), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+}
+
+[data-theme="cockpit"] {
+  --font-display: var(--font-jetbrains), "IBM Plex Mono", ui-monospace, monospace;
+  --font-body: var(--font-jetbrains), "IBM Plex Mono", ui-monospace, monospace;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+[data-theme="premium"] {
+  --font-display: var(--font-cormorant), "GT Sectra", Georgia, serif;
+  --font-body: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}

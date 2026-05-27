@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Sign in — Logbook</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Cormorant+Garamond:wght@400;500;600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+
+<style>
+  .auth {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+  }
+  .auth__hero {
+    position: relative;
+    background: var(--bg-2);
+    padding: 40px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    border-right: 1px solid var(--line);
+  }
+  .auth__brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 22px; }
+  [data-theme="cockpit"] .auth__brand { font-family: var(--font-body); font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; }
+  .auth__hero-art {
+    flex: 1;
+    margin: 24px -56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .auth__hero-art svg { width: 100%; height: 100%; max-width: 560px; max-height: 560px; }
+  .auth__caption {
+    position: relative;
+  }
+  .auth__caption-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .auth__caption-quote {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3.2vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--fg);
+    margin: 0 0 14px;
+    text-wrap: pretty;
+    max-width: 30ch;
+  }
+  [data-theme="cockpit"] .auth__caption-quote { font-family: var(--font-body); font-weight: 500; letter-spacing: -0.02em; }
+  .auth__caption-stats { display: flex; gap: 32px; margin-top: 24px; }
+  .auth__caption-stat b {
+    font-family: var(--font-display); font-size: 28px; font-weight: 400; line-height: 1;
+  }
+  [data-theme="cockpit"] .auth__caption-stat b { font-family: var(--font-body); font-weight: 500; }
+  .auth__caption-stat span {
+    display: block;
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--muted); margin-top: 6px;
+  }
+
+  .auth__form {
+    padding: 40px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .auth__form-hd { margin-bottom: 28px; }
+  .auth__form-hd h1 { font-family: var(--font-display); font-size: 42px; font-weight: 400; letter-spacing: -0.02em; line-height: 1; margin-bottom: 8px; }
+  [data-theme="cockpit"] .auth__form-hd h1 { font-family: var(--font-body); font-weight: 500; font-size: 28px; letter-spacing: -0.03em; }
+
+  .auth__tabs {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    margin-bottom: 24px;
+  }
+  .auth__tabs button {
+    appearance: none; background: none; border: 0;
+    padding: 8px 18px; border-radius: calc(var(--radius-sm) - 2px);
+    font: inherit; font-size: 13px; color: var(--fg-2); cursor: pointer;
+    font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .auth__tabs button[data-on="true"] { background: var(--accent-soft); color: var(--fg); }
+
+  .auth__social { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+  .auth__social-btn {
+    appearance: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font: inherit; font-size: 14px; color: var(--fg);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 12px;
+    transition: border-color .15s;
+  }
+  .auth__social-btn:hover { border-color: var(--accent); }
+  .auth__social-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+  .auth__divider {
+    display: flex; align-items: center; gap: 14px;
+    margin: 4px 0 18px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.12em;
+  }
+  .auth__divider::before, .auth__divider::after {
+    content: ""; flex: 1; height: 1px; background: var(--line);
+  }
+
+  [hidden] { display: none !important; }
+  .auth__field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .auth__field label {
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--muted);
+  }
+  .auth__field input {
+    appearance: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font: inherit; font-size: 15px;
+    color: var(--fg);
+    transition: border-color .15s, background .15s;
+  }
+  .auth__field input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--bg-2);
+  }
+  .auth__field input::placeholder { color: var(--muted); opacity: 0.6; }
+  .auth__field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .auth__checkbox { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-2); cursor: pointer; user-select: none; }
+  .auth__checkbox input { width: 16px; height: 16px; accent-color: var(--accent); }
+  .auth__row { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 22px; }
+  .auth__forgot { font-size: 13px; color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 0.5px; cursor: pointer; background: none; border: 0; font: inherit; padding: 0; }
+  .auth__forgot:hover { color: var(--accent); }
+
+  .auth__submit {
+    width: 100%;
+    padding: 14px;
+    font-size: 14px;
+    background: var(--fg);
+    color: var(--bg);
+    border: 0; border-radius: var(--radius-sm);
+    font: inherit; font-weight: 500; cursor: pointer;
+    transition: opacity .15s;
+  }
+  .auth__submit:hover { opacity: 0.9; }
+  .auth__submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .auth__fineprint { font-size: 12px; color: var(--muted); margin-top: 16px; text-align: center; line-height: 1.5; }
+  .auth__fineprint a { color: var(--fg-2); }
+
+  .auth__theme-toggle {
+    position: absolute; top: 24px; right: 24px; z-index: 10;
+    display: inline-flex; gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+  }
+  .auth__theme-toggle button {
+    appearance: none; background: none; border: 0;
+    width: 28px; height: 28px;
+    border-radius: calc(var(--radius-sm) - 2px);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .auth__theme-toggle button[data-on="true"] { background: var(--accent-soft); }
+  .auth__theme-toggle .ts {
+    width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line); display: block;
+  }
+
+  @media (max-width: 880px) {
+    .auth { grid-template-columns: 1fr; }
+    .auth__hero { padding: 32px 24px; min-height: 280px; border-right: 0; border-bottom: 1px solid var(--line); }
+    .auth__hero-art { margin: 16px -24px; min-height: 160px; }
+    .auth__form { padding: 32px 24px; }
+    .auth__form-hd h1 { font-size: 32px; }
+    .auth__field-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="auth" id="auth">
+    <!-- Theme toggle -->
+    <div class="auth__theme-toggle" role="group" aria-label="Pick a theme">
+      <button data-theme="editorial" title="Editorial"><span class="ts" style="background:#c2603a"></span></button>
+      <button data-theme="cockpit" title="Cockpit"><span class="ts" style="background:#0a0e14"></span></button>
+      <button data-theme="premium" title="Premium"><span class="ts" style="background:#4a5a7c"></span></button>
+    </div>
+
+    <!-- Hero side -->
+    <aside class="auth__hero">
+      <div class="auth__brand">
+        <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+          <path d="M2 12 L9 9 L11 2 L13 3 L12 9 L18 12 L17 14 L11 12 L10 17 L12 18 L11 19 L7 17 L8 13 L3 14 Z" />
+        </svg>
+        <span>Logbook</span>
+      </div>
+
+      <div class="auth__hero-art" id="hero-art"></div>
+
+      <div class="auth__caption">
+        <div class="auth__caption-eyebrow">Your travel · automatically logged</div>
+        <p class="auth__caption-quote">A quiet, beautiful record of every mile you've flown.</p>
+        <div class="auth__caption-stats">
+          <div class="auth__caption-stat"><b>247k</b><span>Miles tracked daily</span></div>
+          <div class="auth__caption-stat"><b>98%</b><span>Itineraries detected</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Form side -->
+    <main class="auth__form">
+      <div class="auth__tabs" id="tabs">
+        <button data-tab="signin" data-on="true">Sign in</button>
+        <button data-tab="signup">Create account</button>
+      </div>
+
+      <div class="auth__form-hd">
+        <h1 id="form-title">Welcome back.</h1>
+        <p class="subtle" id="form-sub">Sign in to see your latest flights and trips.</p>
+      </div>
+
+      <div class="auth__social">
+        <button class="auth__social-btn" id="google-btn">
+          <svg viewBox="0 0 18 18" aria-hidden="true">
+            <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/>
+            <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.258c-.806.54-1.836.859-3.048.859-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.439 15.983 5.482 18 9 18z"/>
+            <path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z"/>
+            <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.439 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+        <button class="auth__social-btn">
+          <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+            <path d="M14.5 13.7c-.3.7-.7 1.4-1.2 2-.7.7-1.3 1.2-1.8 1.2-.4 0-.9-.1-1.5-.4-.6-.3-1.2-.4-1.7-.4-.6 0-1.2.1-1.8.4-.6.3-1.1.4-1.5.5-.5 0-1.1-.4-1.8-1.2-.5-.6-1-1.3-1.4-2.2-.5-.9-.8-1.8-1-2.8-.3-1-.4-2-.4-2.9 0-1 .2-1.9.7-2.7.4-.6.9-1.1 1.5-1.5.6-.4 1.3-.6 2-.6.4 0 1 .1 1.6.4.6.3 1 .4 1.2.4.1 0 .6-.2 1.3-.5.7-.3 1.3-.4 1.8-.4 1.4.1 2.4.6 3.1 1.6-1.2.7-1.8 1.8-1.8 3.1 0 1 .4 1.9 1.1 2.6.3.3.7.6 1.1.7-.1.3-.2.6-.3.9zM11.6 0.4c0 .7-.3 1.4-.8 2.1-.6.7-1.4 1.2-2.2 1.1 0-.7.3-1.4.8-2 .3-.3.6-.6 1-.8.4-.2.8-.3 1.2-.4 0 .1 0 .2 0 .3z"/>
+          </svg>
+          <span>Continue with Apple</span>
+        </button>
+      </div>
+
+      <div class="auth__divider">or with email</div>
+
+      <form id="auth-form" novalidate>
+        <div class="auth__field" id="name-field" hidden>
+          <div class="auth__field-row">
+            <div>
+              <label for="first">First name</label>
+              <input id="first" type="text" autocomplete="given-name" placeholder="Samira" />
+            </div>
+            <div>
+              <label for="last">Last name</label>
+              <input id="last" type="text" autocomplete="family-name" placeholder="Khoury" />
+            </div>
+          </div>
+        </div>
+
+        <div class="auth__field">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        </div>
+
+        <div class="auth__field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="Min. 8 characters" required />
+        </div>
+
+        <div class="auth__row">
+          <label class="auth__checkbox">
+            <input type="checkbox" id="remember" checked />
+            <span>Remember me</span>
+          </label>
+          <button type="button" class="auth__forgot" id="forgot">Forgot password?</button>
+        </div>
+
+        <button type="submit" class="auth__submit" id="submit">Sign in →</button>
+
+        <p class="auth__fineprint" id="fineprint">
+          By continuing you agree to our <a href="#">Terms</a> and <a href="#">Privacy</a>.
+        </p>
+      </form>
+    </main>
+  </div>
+
+<script>
+  // Theme persistence (declared early; heroArtEl is defined further down,
+  // so drawHeroArt() is only safe to call AFTER all consts initialize)
+  const root = document.documentElement;
+  const savedTheme = localStorage.getItem("logbook.theme") || "editorial";
+  root.setAttribute("data-theme", savedTheme);
+
+  const themeToggle = document.querySelector(".auth__theme-toggle");
+  function paintTheme(t) {
+    root.setAttribute("data-theme", t);
+    localStorage.setItem("logbook.theme", t);
+    themeToggle.querySelectorAll("button").forEach((b) => {
+      b.setAttribute("data-on", b.dataset.theme === t);
+    });
+    if (typeof heroArtEl !== "undefined" && heroArtEl) drawHeroArt();
+  }
+  themeToggle.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-theme]");
+    if (b) paintTheme(b.dataset.theme);
+  });
+
+  // Tabs
+  const tabs = document.getElementById("tabs");
+  const title = document.getElementById("form-title");
+  const sub = document.getElementById("form-sub");
+  const nameField = document.getElementById("name-field");
+  const submit = document.getElementById("submit");
+  const password = document.getElementById("password");
+  let mode = "signin";
+
+  function setMode(m) {
+    mode = m;
+    tabs.querySelectorAll("button").forEach((b) => b.setAttribute("data-on", b.dataset.tab === m));
+    if (m === "signin") {
+      title.textContent = "Welcome back.";
+      sub.textContent = "Sign in to see your latest flights and trips.";
+      nameField.hidden = true;
+      submit.textContent = "Sign in →";
+      password.setAttribute("autocomplete", "current-password");
+      password.placeholder = "Your password";
+    } else {
+      title.textContent = "Start your logbook.";
+      sub.textContent = "We'll scan your Gmail for flights — you approve every one.";
+      nameField.hidden = false;
+      submit.textContent = "Create account →";
+      password.setAttribute("autocomplete", "new-password");
+      password.placeholder = "Min. 8 characters";
+    }
+  }
+  tabs.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-tab]");
+    if (b) setMode(b.dataset.tab);
+  });
+
+  // Form submit → go to app
+  document.getElementById("auth-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    window.location.href = "Flight Tracker.html";
+  });
+  document.getElementById("google-btn").addEventListener("click", () => {
+    window.location.href = "Flight Tracker.html";
+  });
+
+  // Hero art — orthographic globe with arcs (matches the app's globe)
+  const heroArtEl = document.getElementById("hero-art");
+  const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  function ortho(lng, lat, rot, cx, cy, r) {
+    const lambda = (lng - rot.lambda) * D2R, phi = lat * D2R, phi0 = rot.phi * D2R;
+    const cosc = Math.sin(phi0) * Math.sin(phi) + Math.cos(phi0) * Math.cos(phi) * Math.cos(lambda);
+    if (cosc < 0) return null;
+    const x = Math.cos(phi) * Math.sin(lambda);
+    const y = Math.cos(phi0) * Math.sin(phi) - Math.sin(phi0) * Math.cos(phi) * Math.cos(lambda);
+    return [cx + x * r, cy - y * r];
+  }
+  function gc(a, b, steps) {
+    const lat1 = a.lat * D2R, lng1 = a.lng * D2R, lat2 = b.lat * D2R, lng2 = b.lng * D2R;
+    const d = 2 * Math.asin(Math.sqrt(Math.sin((lat2 - lat1) / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin((lng2 - lng1) / 2) ** 2));
+    if (d === 0) return [[a.lng, a.lat]];
+    const out = [];
+    for (let i = 0; i <= steps; i++) {
+      const f = i / steps;
+      const A = Math.sin((1 - f) * d) / Math.sin(d), B = Math.sin(f * d) / Math.sin(d);
+      const x = A * Math.cos(lat1) * Math.cos(lng1) + B * Math.cos(lat2) * Math.cos(lng2);
+      const y = A * Math.cos(lat1) * Math.sin(lng1) + B * Math.cos(lat2) * Math.sin(lng2);
+      const z = A * Math.sin(lat1) + B * Math.sin(lat2);
+      out.push([Math.atan2(y, x) * R2D, Math.atan2(z, Math.sqrt(x * x + y * y)) * R2D]);
+    }
+    return out;
+  }
+  const ROUTES = [
+    [{lat:37.619,lng:-122.375}, {lat:51.470,lng:-0.454}],
+    [{lat:51.470,lng:-0.454},   {lat:35.772,lng:140.393}],
+    [{lat:37.619,lng:-122.375}, {lat:25.253,lng:55.366}],
+    [{lat:25.253,lng:55.366},   {lat:-33.939,lng:151.175}],
+    [{lat:35.772,lng:140.393},  {lat:1.364,lng:103.991}],
+    [{lat:40.640,lng:-73.779},  {lat:49.010,lng:2.548}],
+  ];
+  function drawHeroArt() {
+    const w = heroArtEl.clientWidth, h = heroArtEl.clientHeight;
+    if (!w || !h) return;
+    const size = Math.min(w, h);
+    const cx = w / 2, cy = h / 2, r = size / 2 - 12;
+    const accent = getComputedStyle(root).getPropertyValue("--accent").trim();
+    const fg = getComputedStyle(root).getPropertyValue("--fg").trim();
+    const rot = window.__rot || (window.__rot = { lambda: -40, phi: 18 });
+
+    let svg = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${fg}" stroke-opacity="0.12" stroke-width="0.6" />`;
+    // Graticule
+    for (let lng = -180; lng <= 180; lng += 30) {
+      let d = "";
+      let pen = false;
+      for (let lat = -80; lat <= 80; lat += 4) {
+        const p = ortho(lng, lat, rot, cx, cy, r);
+        if (!p) { pen = false; continue; }
+        d += (pen ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1) + " ";
+        pen = true;
+      }
+      if (d) svg += `<path d="${d}" fill="none" stroke="${fg}" stroke-opacity="0.08" stroke-width="0.4" />`;
+    }
+    for (let lat = -60; lat <= 60; lat += 30) {
+      let d = "", pen = false;
+      for (let lng = -180; lng <= 180; lng += 4) {
+        const p = ortho(lng, lat, rot, cx, cy, r);
+        if (!p) { pen = false; continue; }
+        d += (pen ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1) + " ";
+        pen = true;
+      }
+      if (d) svg += `<path d="${d}" fill="none" stroke="${fg}" stroke-opacity="0.08" stroke-width="0.4" />`;
+    }
+    // Arcs
+    for (const [a, b] of ROUTES) {
+      const pts = gc(a, b, 80);
+      let d = "", pen = false;
+      for (const [lng, lat] of pts) {
+        const p = ortho(lng, lat, rot, cx, cy, r);
+        if (!p) { pen = false; continue; }
+        d += (pen ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1) + " ";
+        pen = true;
+      }
+      if (d) svg += `<path d="${d}" fill="none" stroke="${accent}" stroke-opacity="0.7" stroke-width="1" stroke-linecap="round" />`;
+      // Endpoints
+      const pa = ortho(a.lng, a.lat, rot, cx, cy, r);
+      const pb = ortho(b.lng, b.lat, rot, cx, cy, r);
+      if (pa) svg += `<circle cx="${pa[0]}" cy="${pa[1]}" r="2" fill="${accent}" />`;
+      if (pb) svg += `<circle cx="${pb[0]}" cy="${pb[1]}" r="2" fill="${accent}" />`;
+    }
+    svg += `</svg>`;
+    heroArtEl.innerHTML = svg;
+  }
+  // Slow spin
+  let last = performance.now();
+  function tick(t) {
+    const dt = t - last; last = t;
+    if (!window.__rot) window.__rot = { lambda: -40, phi: 18 };
+    window.__rot.lambda += dt * 0.008;
+    drawHeroArt();
+    requestAnimationFrame(tick);
+  }
+  new ResizeObserver(drawHeroArt).observe(heroArtEl);
+  // Paint theme buttons + initial globe now that heroArtEl exists
+  paintTheme(savedTheme);
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>
