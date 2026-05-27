@@ -27,7 +27,7 @@
     "@modelcontextprotocol/sdk": "^1.12.1",
     "@tanstack/react-query": "^5.74.4",
     "bcryptjs": "^3.0.2",
-    "drizzle-orm": "^0.43.1",
+    "drizzle-orm": "^0.45.2",
     "next": "^15.3.2",
     "next-auth": "^5.0.0-beta.25",
     "pg-boss": "^10.2.0",
